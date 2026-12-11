@@ -25,13 +25,11 @@ No passwords, database connection strings or secrets are included in this report
 
 ## 2. Results per requirement
 
-| Reference ID | Preconditions | Action / command | Expected | Observed | Evidence | Result |
-|---|---|---|---|---|---|---|
-| S1 – API liveness | API running | GET `/health/live` | HTTP 200, status ok | HTTP 200, status ok | `proofs/s1-startup.txt` | passed |
-| S1 – API readiness | API running, PostgreSQL available | GET `/health/ready` | HTTP 200, status ready | HTTP 200, status ready | `proofs/s1-startup.txt` | passed |
-| S1 – API version | API running | GET `/api/version` | HTTP 200, version dev | HTTP 200, version dev | `proofs/s1-startup.txt` | passed |
-| S1 – PostgreSQL | Database container started | Check Docker Compose status | Container healthy | Container reported healthy | `proofs/s1-startup.txt` | passed |
-| US01–US10 – Business requirements | Business implementation required | Not executed | According to the acceptance contract | Not implemented or tested at this stage | To be completed in S2 | not run |
+| S2 – API Docker image | Docker available, API Dockerfile valid | `docker build --build-arg APP_VERSION="$env:APP_VERSION" -t campus-api:local ./api` | Image built successfully | Image built successfully; ID `8ec332ede64a`; size 190 MB | Docker build output | passed |
+| S2 – Non-root execution | API image built | `docker run --rm --entrypoint id campus-api:local` | UID 10001, not root | UID 10001 (`appuser`) | Terminal output | passed |
+| S3 – Web image build | Docker available, web Dockerfile valid | `docker build -t campus-web:local ./web` | Image built successfully | Image ID: `d877ad3ea641` | Docker build output | passed |
+| S3 – Frontend files | Web image built | `docker run --rm --entrypoint ls campus-web:local -la /usr/share/nginx/html/` | Frontend HTML, JS and CSS files present | `index.html`, `app.js`, `styles.css` found | Terminal output | passed |
+| S3 – Nginx configuration | Web image built | `docker run --rm --entrypoint cat campus-web:local /etc/nginx/conf.d/default.conf` | Port 8080 and API proxy configured | `listen 8080`; `proxy_pass http://api:8000` confirmed | Terminal output | passed |
 
 ## 3. Example of how to write a case
 
